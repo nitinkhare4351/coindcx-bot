@@ -8,6 +8,8 @@ import math
 import cloudscraper
 import threading
 import requests
+from curl_cffi import requests as cffi_requests
+
 from datetime import datetime
 from flask import Flask, render_template_string, request, redirect
 
@@ -83,14 +85,13 @@ def api_post(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     body, headers = make_auth_headers(body_dict)
-    return requests.post(BASE_URL + endpoint, data=body, headers=headers, timeout=12)
+    return cffi_requests.post(BASE_URL + endpoint, data=body, headers=headers, impersonate="chrome", timeout=12)
 
 def api_get(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     body, headers = make_auth_headers(body_dict)
-    return requests.get(BASE_URL + endpoint, headers=headers, timeout=12)
-
+    return cffi_requests.get(BASE_URL + endpoint, headers=headers, impersonate="chrome", timeout=12)
 def fetch_wallet_balance():
 
     global wallet_bal
