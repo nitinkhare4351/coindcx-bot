@@ -105,7 +105,7 @@ def fetch_wallet_balance():
                     if curr in wallet_bal:
                         wallet_bal[curr] = round(bal, 4)
                 return
-        r2 = api_post("/exchange/v1/users/balances", {})
+                r2 = api_post("/exchange/v1/users/balances", {})
         if r2.status_code == 200:
             for w in r2.json():
                 curr = w.get("currency", "")
@@ -115,7 +115,7 @@ def fetch_wallet_balance():
         else:
             add_log(f"WALLET ERR ({r2.status_code}): {r2.text[:80]}")
     except Exception as e:
-        add_log(f"WALLET EXC: {str(e)[:70]}")
+                add_log(f"WALLET EXC: {str(e)[:70]}")
 
 def get_step_size(pair):
     if pair in instrument_cache:
@@ -160,13 +160,18 @@ def calculate_ema(closes, period):
     k = 2.0 / (period + 1)
     ema = sum(closes[:period]) / period
     for p in closes[period:]:
-        def fetch_candles(pair, res="15"):
+        ema = (p * k) + (ema * (1.0 - k))
+    return ema
+
+def fetch_candles(pair, res="15"):
     now_s = int(time.time())
     from_s = now_s - (150 * int(res) * 60)
     r = scraper.get(
-        f"https://coindcx.com{pair}&from={from_s}&to={now_s}&resolution={res}&pcode=f",
+    f"https://public.coindcx.com/market_data/candlesticks?pair={pair}&from={from_s}&to={now_s}&resolution={res}&pcode=f",
+
         timeout=10
     )
+
     if r.status_code != 200:
         raise Exception(f"HTTP {r.status_code}")
     data = r.json()
@@ -183,12 +188,14 @@ def place_futures_order(pair, side, price):
     if qty <= 0:
         add_log(f"SKIP {pair}: Margin too low")
         return
-    body = {
+        body = {
         "order": {
-
+            "side": side,
+            "pair": pair,
+            "order_type": "market_order",
+            "total_quantity": qty,
             "leverage": bot_config["leverage"],
-            "notification": "no_notification",
-            "time_in_force": "good_till_cancel",
+
             "hidden": False,
             "post_only": False,
             "margin_currency_short_name": curr
