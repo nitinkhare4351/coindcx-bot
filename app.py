@@ -89,7 +89,8 @@ def api_get(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     body, headers = make_auth_headers(body_dict)
-    return requests.get(BASE_URL + endpoint, data=body, headers=headers, timeout=12)
+    return requests.get(BASE_URL + endpoint, headers=headers, timeout=12)
+
 def fetch_wallet_balance():
 
     global wallet_bal
