@@ -3,15 +3,14 @@ import json
 import hmac
 import time
 import math
-import hashlib
+import cloudscraper
 import threading
 import requests
 from datetime import datetime
 from flask import Flask, render_template_string, request, redirect
 
 BASE_URL = "https://coindcx.com"
-PUBLIC_URL = "https://coindcx.com"
-
+scraper = cloudscraper.create_scraper()
 API_KEY = os.environ.get("COINDCX_API_KEY", "").strip()
 API_SECRET = os.environ.get("COINDCX_SECRET_KEY", "").strip()
 
@@ -61,7 +60,7 @@ def add_log(msg):
 def check_server_ip():
     global server_ip
     try:
-        r = requests.get("https://ipify.org", timeout=8)
+        r = scraper.get("https://checkip.amazonaws.com", timeout=8)
         if r.status_code == 200:
             server_ip = r.text.strip()
             add_log(f"RENDER SERVER IP: {server_ip}")
@@ -83,20 +82,19 @@ def api_post(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     jbody, headers = make_auth_headers(body_dict)
-    return requests.post(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
+    return scraper.post(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
 
 def api_get(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     jbody, headers = make_auth_headers(body_dict)
-    return requests.get(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
-
+    return scraper.get(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
 def fetch_wallet_balance():
-    global wallet_bal
+global wallet_bal
     if not API_KEY or not API_SECRET:
         add_log("API Keys missing in Render Environment")
         return
-    try:
+        try:
         r = api_get("/exchange/v1/derivatives/futures/wallets", {})
         if r.status_code == 200:
             data = r.json()
@@ -124,7 +122,7 @@ def get_step_size(pair):
         return instrument_cache[pair]
     try:
         m_curr = "INR" if pair.endswith("_INR") else "USDT"
-        r = requests.get(
+        r = scraper.get(
             f"{BASE_URL}/exchange/v1/derivatives/futures/data/instrument?pair={pair}&margin_currency_short_name={m_curr}",
             timeout=10
         )
@@ -169,7 +167,7 @@ def fetch_candles(pair, res="15"):
     now_s = int(time.time())
     from_s = now_s - (150 * int(res) * 60)
     clean_pair = pair.replace("_INR", "_USDT")
-    r = requests.get(
+    r = scraper.get(
         f"{PUBLIC_URL}/market_data/candlesticks?pair={clean_pair}&from={from_s}&to={now_s}&resolution={res}",
         timeout=10
     )
