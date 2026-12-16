@@ -250,7 +250,6 @@ def save():
 def panic():
     close_all()
     return redirect("/")
-
+threading.Thread(target=trading_engine, daemon=True).start()
 if __name__ == "__main__":
-    threading.Thread(target=trading_engine, daemon=True).start()
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
