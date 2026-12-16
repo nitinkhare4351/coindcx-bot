@@ -79,20 +79,19 @@ def make_auth_headers(body_dict):
         "X-AUTH-SIGNATURE": sig
     }
     return jbody, headers
-
 def api_post(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
-    jbody, headers = make_auth_headers(body_dict)
-    return scraper.post(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
+    body, headers = make_auth_headers(body_dict)
+    return requests.post(BASE_URL + endpoint, data=body, headers=headers, timeout=12)
 
 def api_get(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
-    jbody, headers = make_auth_headers(body_dict)
-    return scraper.get(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
-
+    body, headers = make_auth_headers(body_dict)
+    return requests.get(BASE_URL + endpoint, data=body, headers=headers, timeout=12)
 def fetch_wallet_balance():
+
     global wallet_bal
     if not API_KEY or not API_SECRET:
         add_log("API Keys missing in Render Environment")
