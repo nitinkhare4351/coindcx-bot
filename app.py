@@ -62,27 +62,22 @@ def add_log(msg):
             error_logs.pop()
     print(entry, flush=True)
 
-def check_server_ip():
-    global server_ip
-    try:
-        r = scraper.get("https://checkip.amazonaws.com", timeout=8)
-        if r.status_code == 200:
-            server_ip = r.text.strip()
-            add_log(f"RENDER SERVER IP: {server_ip}")
-    except Exception:
-        server_ip = "Unknown"
-
 def make_auth_headers(body_dict):
     body_dict["timestamp"] = int(round(time.time() * 1000))
-    jbody = json.dumps(body_dict, separators=(',', ':'))
-    sig = hmac.new(API_SECRET.encode("utf-8"), jbody.encode("utf-8"), hashlib.sha256).hexdigest()
+    json_body = json.dumps(body_dict, separators=(',', ':'))
+    signature = hmac.new(
+        bytes(API_SECRET, encoding='utf-8'),
+        json_body.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest()
     headers = {
-        "Content-Type": "application/json",
-        "X-AUTH-APIKEY": API_KEY,
-        "X-AUTH-SIGNATURE": sig
+        'Content-Type': 'application/json',
+        'X-AUTH-APIKEY': API_KEY,
+        'X-AUTH-SIGNATURE': signature
     }
-    return jbody, headers
+    return json_body, headers
 def api_post(endpoint, body_dict=None):
+
     if body_dict is None:
         body_dict = {}
     body, headers = make_auth_headers(body_dict)
