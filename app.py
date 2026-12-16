@@ -90,7 +90,7 @@ def api_get(endpoint, body_dict=None):
     jbody, headers = make_auth_headers(body_dict)
     return scraper.get(BASE_URL + endpoint, data=jbody, headers=headers, timeout=12)
 def fetch_wallet_balance():
-global wallet_bal
+    global wallet_bal
     if not API_KEY or not API_SECRET:
         add_log("API Keys missing in Render Environment")
         return
