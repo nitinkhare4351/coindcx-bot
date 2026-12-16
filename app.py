@@ -160,10 +160,7 @@ def calculate_ema(closes, period):
     k = 2.0 / (period + 1)
     ema = sum(closes[:period]) / period
     for p in closes[period:]:
-        ema = (p * k) + (ema * (1.0 - k))
-    return ema
-
-def fetch_candles(pair, res="15"):
+        def fetch_candles(pair, res="15"):
     now_s = int(time.time())
     from_s = now_s - (150 * int(res) * 60)
     r = scraper.get(
@@ -179,15 +176,16 @@ def fetch_candles(pair, res="15"):
     candles.sort(key=lambda x: x.get("time", 0))
     return [float(c["close"]) for c in candles if "close" in c]
 
+def place_futures_order(pair, side, price):
+    global total_trades
+    curr = "INR" if pair.endswith("_INR") else "USDT"
+    qty = format_quantity(pair, (bot_config["margin"] * bot_config["leverage"]) / price)
     if qty <= 0:
-        add_log(f"SKIP ({pair}): Margin too low")
+        add_log(f"SKIP {pair}: Margin too low")
         return
     body = {
         "order": {
-            "side": side,
-            "pair": pair,
-            "order_type": "market_order",
-            "total_quantity": qty,
+
             "leverage": bot_config["leverage"],
             "notification": "no_notification",
             "time_in_force": "good_till_cancel",
