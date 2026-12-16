@@ -79,14 +79,14 @@ def make_auth_headers(body_dict):
         json_body.encode('utf-8'),
         hashlib.sha256
     ).hexdigest()
-    headers = {
+        headers = {
         'Content-Type': 'application/json',
         'X-AUTH-APIKEY': API_KEY,
         'X-AUTH-SIGNATURE': signature
     }
     return json_body, headers
-def api_post(endpoint, body_dict=None):
 
+def api_post(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     body, headers = make_auth_headers(body_dict)
@@ -96,7 +96,8 @@ def api_get(endpoint, body_dict=None):
     if body_dict is None:
         body_dict = {}
     body, headers = make_auth_headers(body_dict)
-    return cffi_requests.get(BASE_URL + endpoint, headers=headers, impersonate="chrome", timeout=12)
+    return cffi_requests.get(BASE_URL + endpoint, data=body, headers=headers, impersonate="chrome", timeout=12)
+
 def fetch_wallet_balance():
     global wallet_bal
     if not API_KEY or not API_SECRET:
