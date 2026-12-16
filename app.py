@@ -13,7 +13,8 @@ from curl_cffi import requests as cffi_requests
 from datetime import datetime
 from flask import Flask, render_template_string, request, redirect
 
-BASE_URL = "https://coindcx.com"
+BASE_URL = "https://api.coindcx.com"
+
 scraper = cloudscraper.create_scraper()
 API_KEY = os.environ.get("COINDCX_API_KEY", "").strip()
 API_SECRET = os.environ.get("COINDCX_SECRET_KEY", "").strip()
