@@ -61,7 +61,16 @@ def add_log(msg):
         if len(error_logs) > 40:
             error_logs.pop()
     print(entry, flush=True)
-
+def check_server_ip():
+    global server_ip
+    try:
+        r = cffi_requests.get("https://amazonaws.com", timeout=8)
+        if r.status_code == 200:
+            server_ip = r.text.strip()
+            add_log(f"SERVER IP: {server_ip}")
+    except Exception:
+        pass
+        
 def make_auth_headers(body_dict):
     body_dict["timestamp"] = int(round(time.time() * 1000))
     json_body = json.dumps(body_dict, separators=(',', ':'))
