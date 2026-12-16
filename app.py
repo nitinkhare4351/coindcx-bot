@@ -94,7 +94,7 @@ def fetch_wallet_balance():
     if not API_KEY or not API_SECRET:
         add_log("API Keys missing in Render Environment")
         return
-        try:
+    try:
         r = api_get("/exchange/v1/derivatives/futures/wallets", {})
         if r.status_code == 200:
             data = r.json()
@@ -112,7 +112,7 @@ def fetch_wallet_balance():
                 bal = float(w.get("balance", 0))
                 if curr in wallet_bal:
                     wallet_bal[curr] = round(bal, 4)
-        else:
+                else:
             add_log(f"WALLET ERR ({r2.status_code}): {r2.text[:80]}")
     except Exception as e:
         add_log(f"WALLET EXC: {str(e)[:70]}")
