@@ -4,8 +4,9 @@ import os, json, hmac, hashlib, time, math, threading, requests
 from datetime import datetime
 from flask import Flask, render_template_string, request, redirect
 
-API_KEY = "7dfe25e4d5466d143750dc2377a4e40f70d16bc02de8fa62"
-API_SECRET = "77e3f19a83075543702b901576183cf872a60ec1fe8da346f20fcc2320fa7d4a"
+API_KEY = os.environ.get("COINDCX_API_KEY", "")
+API_SECRET = os.environ.get("COINDCX_API_SECRET", "")
+
 BASE_URL = "https://" + "api." + "coindcx" + ".com"
 PUBLIC_URL = "https://" + "public." + "coindcx" + ".com"
 
