@@ -111,13 +111,12 @@ def fetch_wallet_balance():
                 curr = w.get("currency", "")
                 bal = float(w.get("balance", 0))
                 if curr in wallet_bal:
-                    wallet_bal[curr] = round(bal, 4)
-                else:
+                                            wallet_bal[curr] = round(bal, 4)
+        else:
             add_log(f"WALLET ERR ({r2.status_code}): {r2.text[:80]}")
     except Exception as e:
         add_log(f"WALLET EXC: {str(e)[:70]}")
 
-def get_step_size(pair):
     if pair in instrument_cache:
         return instrument_cache[pair]
     try:
