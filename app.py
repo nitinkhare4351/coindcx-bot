@@ -93,14 +93,13 @@ def api_get(endpoint, body_dict=None):
     body, headers = make_auth_headers(body_dict)
     return cffi_requests.get(BASE_URL + endpoint, headers=headers, impersonate="chrome", timeout=12)
 def fetch_wallet_balance():
-
     global wallet_bal
     if not API_KEY or not API_SECRET:
-        add_log("API Keys missing in Render Environment")
+        add_log("API Keys missing in Environment")
         return
     try:
         r = api_get("/exchange/v1/derivatives/futures/wallets", {})
-        if r.status_code == 200:
+        if r.status_code == 200 and r.text.strip():
             data = r.json()
             if isinstance(data, list) and len(data) > 0:
                 for w in data:
@@ -109,18 +108,19 @@ def fetch_wallet_balance():
                     if curr in wallet_bal:
                         wallet_bal[curr] = round(bal, 4)
         else:
-            add_log(f"FUTURES WALLET ERR ({r.status_code}): {r.text[:80]}")
+            add_log(f"FUTURES ({r.status_code}): {r.text[:80]}")
 
         r2 = api_post("/exchange/v1/users/balances", {})
-        if r2.status_code == 200:
+        if r2.status_code == 200 and r2.text.strip():
             for w in r2.json():
                 curr = w.get("currency", "")
                 bal = float(w.get("balance", 0))
                 if curr in wallet_bal and wallet_bal[curr] == 0:
                     wallet_bal[curr] = round(bal, 4)
+        else:
+            add_log(f"SPOT ({r2.status_code}): {r2.text[:80]}")
     except Exception as e:
         add_log(f"WALLET EXC: {str(e)[:70]}")
-
 def get_step_size(pair):
     if pair in instrument_cache:
         return instrument_cache[pair]
