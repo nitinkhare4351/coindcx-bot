@@ -1,6 +1,8 @@
 import os
 import json
 import hmac
+import hashlib
+
 import time
 import math
 import cloudscraper
