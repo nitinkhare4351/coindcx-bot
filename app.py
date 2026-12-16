@@ -111,12 +111,13 @@ def fetch_wallet_balance():
                 curr = w.get("currency", "")
                 bal = float(w.get("balance", 0))
                 if curr in wallet_bal:
-                                            wallet_bal[curr] = round(bal, 4)
+                    wallet_bal[curr] = round(bal, 4)
         else:
             add_log(f"WALLET ERR ({r2.status_code}): {r2.text[:80]}")
     except Exception as e:
         add_log(f"WALLET EXC: {str(e)[:70]}")
 
+def get_step_size(pair):
     if pair in instrument_cache:
         return instrument_cache[pair]
     try:
@@ -127,12 +128,12 @@ def fetch_wallet_balance():
         )
         if r.status_code == 200:
             inst = r.json().get("instrument", r.json())
-            step = float(inst.get("quantity_increment") or inst.get("min_trade_size") or 0.01)
+            step = float(inst.get("quantity_increment") or inst.get("min_quantity") or 0.001)
             instrument_cache[pair] = step
             return step
     except Exception:
         pass
-    return 0.001 if "BTC" in pair else (0.01 if "ETH" in pair else (0.1 if "SOL" in pair else 1.0))
+    return 0.001 if "BTC" in pair else (0.01 if "ETH" in pair else 0.1)
 
 def format_quantity(pair, raw_qty):
     step = get_step_size(pair)
@@ -165,9 +166,8 @@ def calculate_ema(closes, period):
 def fetch_candles(pair, res="15"):
     now_s = int(time.time())
     from_s = now_s - (150 * int(res) * 60)
-    clean_pair = pair.replace("_INR", "_USDT")
     r = scraper.get(
-        f"{PUBLIC_URL}/market_data/candlesticks?pair={clean_pair}&from={from_s}&to={now_s}&resolution={res}",
+        f"https://coindcx.com{pair}&from={from_s}&to={now_s}&resolution={res}&pcode=f",
         timeout=10
     )
     if r.status_code != 200:
@@ -179,10 +179,6 @@ def fetch_candles(pair, res="15"):
     candles.sort(key=lambda x: x.get("time", 0))
     return [float(c["close"]) for c in candles if "close" in c]
 
-def place_futures_order(pair, side, price):
-    global total_trades
-    curr = "INR" if pair.endswith("_INR") else "USDT"
-    qty = format_quantity(pair, (bot_config["margin"] * bot_config["leverage"]) / price)
     if qty <= 0:
         add_log(f"SKIP ({pair}): Margin too low")
         return
